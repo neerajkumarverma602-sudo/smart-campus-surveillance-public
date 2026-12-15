@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Campus Surveillance</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #101827;
+    color: #e5eaf2;
+    font-family: Segoe UI, Arial, sans-serif;
+}
+
+header {
+    padding: 22px 30px;
+    background: #172337;
+    border-bottom: 1px solid #304056;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 { font-size: 22px; margin: 0; }
+header p { margin: 5px 0 0; color: #9aacc5; font-size: 13px; }
+.connection { color: #43d19e; font-size: 13px; }
+
+.container { max-width: 1500px; margin: auto; padding: 25px; }
+
+.section-title { font-size: 17px; margin: 28px 0 15px; }
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+    gap: 15px;
+}
+
+.card, .panel {
+    background: #1b293d;
+    border: 1px solid #304056;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.card span { font-size: 12px; color: #9aacc5; }
+.card strong { display: block; font-size: 29px; margin-top: 10px; }
+
+button {
+    border: 0;
+    padding: 9px 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    background: #315a91;
+    color: white;
+    margin: 3px;
+}
+
+button:hover { opacity: 0.82; }
+button.stop { background: #8a3742; }
+button.resolve { background: #276b54; }
+button.secondary { background: #35465d; }
+
+.camera-controls, .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+#cameraView {
+    display: none;
+    width: 100%;
+    max-height: 570px;
+    object-fit: contain;
+    background: #080e18;
+    border-radius: 8px;
+}
+
+.camera-placeholder {
+    min-height: 250px;
+    display: grid;
+    place-items: center;
+    color: #93a6bf;
+    background: #0c1422;
+    border-radius: 8px;
+    text-align: center;
+    padding: 20px;
+}
+
+.muted { color: #9aacc5; font-size: 12px; }
+
+.grid-two {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+}
+
+#crowdChart {
+    width: 100%;
+    height: 250px;
+    display: block;
+}
+
+textarea {
+    width: 100%;
+    min-height: 185px;
+    resize: vertical;
+    background: #0d1726;
+    border: 1px solid #3c506d;
+    color: #e5eaf2;
+    border-radius: 6px;
+    padding: 12px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+input {
+    background: #0d1726;
+    border: 1px solid #3c506d;
+    color: white;
+    padding: 9px;
+    border-radius: 5px;
+    width: 90px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    background: #1b293d;
+    border: 1px solid #304056;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #304056;
+    font-size: 13px;
+}
+
+th { color: #9aacc5; background: #202f45; }
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.CRITICAL { background: #6b202b; color: #ffadb5; }
+.HIGH { background: #653b17; color: #ffd09b; }
+.MEDIUM { background: #5c4d19; color: #ffe48c; }
+.status { color: #9bd3ff; }
+
+#message, #cameraMessage, #zoneMessage {
+    font-size: 12px;
+    color: #9aacc5;
+}
+
+a { color: #8dc5ff; }
+
+footer { margin-top: 30px; color: #73839b; font-size: 12px; }
+
+@media(max-width: 850px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .grid-two { grid-template-columns: 1fr; }
+    .container { padding: 14px; }
+    header { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>SMART CAMPUS SURVEILLANCE</h1>
+        <p>AI Monitoring, Crowd Analytics and Incident Management</p>
+    </div>
+    <div class="connection" id="connection">Checking system...</div>
+</header>
+
+<!-- SMART CAMPUS SENSOR PANEL START -->
+<style>
+#sensor-monitor-panel {
+    margin: 26px 0;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #172033;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+}
+#sensor-monitor-panel .sensor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+#sensor-monitor-panel h2 {
+    margin: 0;
+    font-size: 21px;
+}
+#sensor-monitor-panel .sensor-subtitle {
+    color: #64748b;
+    font-size: 13px;
+    margin: 7px 0 18px;
+}
+#sensor-monitor-panel .sensor-backend {
+    background: #eef2ff;
+    color: #3730a3;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+#sensor-monitor-panel .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+}
+#sensor-monitor-panel .sensor-card {
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 15px;
+    background: #f8fafc;
+}
+#sensor-monitor-panel .sensor-label {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+#sensor-monitor-panel .sensor-value {
+    font-size: 24px;
+    font-weight: 750;
+    color: #172033;
+    overflow-wrap: anywhere;
+}
+#sensor-monitor-panel .sensor-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 8px;
+}
+#sensor-monitor-panel .sensor-status {
+    margin-top: 16px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+}
+#sensor-monitor-panel .sensor-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 12px;
+}
+</style>
+
+<section id="sensor-monitor-panel">
+    <div class="sensor-header">
+        <h2>Environmental Sensor Monitoring</h2>
+        <span class="sensor-backend" id="sensor-backend">Backend: checking...</span>
+    </div>
+
+    <p class="sensor-subtitle">
+        Live environmental readings from the selected Raspberry Pi or Arduino sensor interface.
+    </p>
+
+    
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 18px;">
+        <button id="sensor-start-button" type="button"
+            style="padding:9px 14px;border:0;border-radius:7px;background:#315f9c;color:white;font-weight:600;cursor:pointer;">
+            Start Sensor Acquisition
+        </button>
+        <button id="sensor-stop-button" type="button"
+            style="padding:9px 14px;border:0;border-radius:7px;background:#923b45;color:white;font-weight:600;cursor:pointer;">
+            Stop Acquisition
+        </button>
+        <span id="sensor-service-state" style="font-size:13px;color:#64748b;">
+            Acquisition service: checking...
+        </span>
+    </div>
+<div class="sensor-grid">
+        <div class="sensor-card">
+            <div class="sensor-label">Temperature</div>
+            <div class="sensor-value" id="sensor-temperature">—</div>
+            <div class="sensor-note">DHT11 · °C</div>
+        </div>
+
+        <div class="sensor-card">
+            <div class="sensor-label">Humidity</div>
+            <div class="sensor-value" id="sensor-humidity">—</div>
+            <div class="sensor-note">DHT11 · percent</div>
+        </div>
+
+        <div class="sensor-card">
+            <div class="sensor-label">MQ-2</div>
+            <div class="sensor-value" id="sensor-mq2">—</div>
+            <div class="sensor-note">Raw ADC counts · 0–1023</div>
+        </div>
+
+        <div class="sensor-card">
+            <div class="sensor-label">Sound Sensor</div>
+            <div class="sensor-value" id="sensor-sound">—</div>
+            <div class="sensor-note">Raw ADC counts · 0–1023</div>
+        </div>
+
+        <div class="sensor-card">
+            <div class="sensor-label">PIR Motion</div>
+            <div class="sensor-value" id="sensor-pir">—</div>
+            <div class="sensor-note">HC-SR501</div>
+        </div>
+    </div>
+
+    <div class="sensor-status" id="sensor-status" aria-live="polite">
+        Checking sensor database...
+    </div>
+
+    <div class="sensor-meta">
+        <span>Source: <strong id="sensor-source">—</strong></span>
+        <span>Last reading: <strong id="sensor-time">—</strong></span>
+    </div>
+</section>
+
+<script id="sensor-monitor-script">
+(function () {
+    const get = (id) => document.getElementById(id);
+
+    function show(id, value, suffix = "") {
+        const element = get(id);
+        if (!element) return;
+        element.textContent =
+            value === null || value === undefined || value === ""
+                ? "—"
+                : String(value) + suffix;
+    }
+
+    async function getJSON(url) {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) {
+            throw new Error(url + " returned HTTP " + response.status);
+        }
+        return await response.json();
+    }
+
+    async function refreshSensorPanel() {
+        try {
+            const results = await Promise.all([
+                getJSON("/api/sensors/latest"),
+                getJSON("/api/sensors/config"),
+                getJSON("/api/sensors/service/status")
+            ]);
+
+            const latestResult = results[0];
+            const configResult = results[1];
+            const serviceResult = results[2];
+            const serviceInfo = serviceResult.service || {};
+            show(
+                "sensor-service-state",
+                serviceInfo.running
+                    ? "Acquisition RUNNING (" + serviceInfo.backend + ")"
+                    : "Acquisition STOPPED (" + (serviceInfo.backend || "UNKNOWN") + ")"
+            );
+
+            const backend =
+                configResult.config && configResult.config.backend
+                    ? configResult.config.backend
+                    : "UNKNOWN";
+
+            show("sensor-backend", "Backend: " + backend);
+
+            const reading = latestResult.reading;
+
+            if (!reading) {
+                show("sensor-temperature", null);
+                show("sensor-humidity", null);
+                show("sensor-mq2", null);
+                show("sensor-sound", null);
+                show("sensor-pir", null);
+                show("sensor-source", "No readings yet");
+                show("sensor-time", "—");
+
+                show(
+                    "sensor-status",
+                    "Waiting for real sensor data. No physical sensor readings have been received yet."
+                );
+                return;
+            }
+
+            show("sensor-temperature", reading.temperature_c, " °C");
+            show("sensor-humidity", reading.humidity_pct, " %");
+            show("sensor-mq2", reading.mq2_raw);
+            show("sensor-sound", reading.sound_raw);
+
+            let pirText = "—";
+            if (reading.pir_motion === true) pirText = "Motion detected";
+            if (reading.pir_motion === false) pirText = "No motion";
+            show("sensor-pir", pirText);
+
+            show("sensor-source", reading.source_device || "Unknown");
+
+            const timestamp = reading.observed_at
+                ? new Date(reading.observed_at).toLocaleString()
+                : "Unavailable";
+
+            show("sensor-time", timestamp);
+
+            show(
+                "sensor-status",
+                "Sensor reading received successfully. Values shown are raw measurements, not calibrated gas concentrations."
+            );
+
+        } catch (error) {
+            show(
+                "sensor-status",
+                "Sensor API unavailable. Check that the Flask dashboard is running."
+            );
+            console.error("Sensor dashboard update failed:", error);
+        }
+    }
+
+
+    async function controlSensorAcquisition(action) {
+        const state = get("sensor-service-state");
+        if (state) state.textContent = "Sending " + action + " request...";
+        try {
+            const response = await fetch(
+                "/api/sensors/service/" + action,
+                {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}
+            );
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Request failed");
+            if (state) state.textContent = data.message;
+            await refreshSensorPanel();
+        } catch (error) {
+            if (state) state.textContent = error.message;
+        }
+    }
+
+    get("sensor-start-button")?.addEventListener(
+        "click", () => controlSensorAcquisition("start")
+    );
+    get("sensor-stop-button")?.addEventListener(
+        "click", () => controlSensorAcquisition("stop")
+    );
+
+    refreshSensorPanel();
+    window.setInterval(refreshSensorPanel, 4000);
+})();
+</script>
+<!-- SMART CAMPUS SENSOR PANEL END -->
+
+
+
+
+<style id="sensor-analytics-style">
+#sensor-analytics {
+    margin: 25px 0;
+    padding: 22px;
+    background: #1b293d;
+    border: 1px solid #304056;
+    border-radius: 12px;
+    color: #e5eaf2;
+}
+#sensor-analytics .sa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+#sensor-analytics h2 {
+    margin: 0;
+    font-size: 21px;
+}
+#sensor-analytics .sa-muted {
+    color: #9aacc5;
+    font-size: 12px;
+}
+#sensor-analytics select {
+    background: #0d1726;
+    border: 1px solid #3c506d;
+    border-radius: 6px;
+    color: white;
+    padding: 9px 12px;
+}
+#sensor-analytics .sa-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(125px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+#sensor-analytics .sa-kpi,
+#sensor-analytics .sa-chart-card,
+#sensor-analytics .sa-incidents {
+    background: #24344b;
+    border: 1px solid #354963;
+    border-radius: 9px;
+    padding: 15px;
+    min-width: 0;
+}
+#sensor-analytics .sa-kpi-label {
+    color: #9aacc5;
+    font-size: 12px;
+}
+#sensor-analytics .sa-kpi-value {
+    display: block;
+    font-size: 25px;
+    font-weight: 700;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+#sensor-analytics .sa-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+#sensor-analytics .sa-chart-title {
+    font-size: 14px;
+    font-weight: 650;
+    margin: 0 0 5px;
+}
+#sensor-analytics .sa-chart-subtitle {
+    color: #9aacc5;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+#sensor-analytics canvas {
+    width: 100%;
+    height: 220px;
+    display: block;
+}
+#sensor-analytics .sa-legend {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+    font-size: 11px;
+    color: #bdcbe0;
+}
+#sensor-analytics .sa-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+#sensor-analytics .sa-incident-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 22px 0 12px;
+}
+#sensor-analytics .sa-table-wrap {
+    overflow-x: auto;
+}
+#sensor-analytics table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+#sensor-analytics th,
+#sensor-analytics td {
+    padding: 11px;
+    border-bottom: 1px solid #354963;
+    text-align: left;
+    font-size: 12px;
+}
+#sensor-analytics th {
+    color: #9aacc5;
+}
+#sensor-analytics td {
+    color: #e5eaf2;
+}
+#sensor-analytics .sa-status {
+    margin-top: 15px;
+    padding: 10px;
+    background: #172337;
+    border-radius: 7px;
+    color: #9aacc5;
+    font-size: 12px;
+}
+@media(max-width:850px) {
+    #sensor-analytics .sa-kpis {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+    #sensor-analytics .sa-chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media(max-width:450px) {
+    #sensor-analytics {
+        padding: 13px;
+    }
+    #sensor-analytics .sa-kpi {
+        padding: 11px;
+    }
+}
+</style>
+
+<section id="sensor-analytics">
+    <div class="sa-header">
+        <div>
+            <h2>Sensor Analytics</h2>
+            <p class="sa-muted">Historical environmental readings and incident activity</p>
+        </div>
+
+        <select id="sa-time-range" aria-label="Analytics time range">
+            <option value="1">Last 1 hour</option>
+            <option value="6">Last 6 hours</option>
+            <option value="24" selected>Last 24 hours</option>
+            <option value="168">Last 7 days</option>
+        </select>
+    </div>
+
+    <div class="sa-kpis">
+        <div class="sa-kpi">
+            <div class="sa-kpi-label">Historical Samples</div>
+            <strong class="sa-kpi-value" id="sa-samples">?</strong>
+        </div>
+        <div class="sa-kpi">
+            <div class="sa-kpi-label">Highest MQ-2 Reading</div>
+            <strong class="sa-kpi-value" id="sa-mq2-max">?</strong>
+        </div>
+        <div class="sa-kpi">
+            <div class="sa-kpi-label">Sound Peaks (>=700)</div>
+            <strong class="sa-kpi-value" id="sa-sound-peaks">?</strong>
+        </div>
+        <div class="sa-kpi">
+            <div class="sa-kpi-label">Motion Samples</div>
+            <strong class="sa-kpi-value" id="sa-motion-count">?</strong>
+        </div>
+    </div>
+
+    <div class="sa-chart-grid">
+        <div class="sa-chart-card">
+            <h3 class="sa-chart-title">Temperature Trend</h3>
+            <div class="sa-chart-subtitle">DHT11 | Degrees Celsius</div>
+            <canvas id="sa-temperature-chart"></canvas>
+        </div>
+
+        <div class="sa-chart-card">
+            <h3 class="sa-chart-title">Humidity Trend</h3>
+            <div class="sa-chart-subtitle">DHT11 | Percentage</div>
+            <canvas id="sa-humidity-chart"></canvas>
+        </div>
+
+        <div class="sa-chart-card">
+            <h3 class="sa-chart-title">MQ-2 Average and Sound Peaks</h3>
+            <div class="sa-chart-subtitle">Bucketed ADC values | 0 to 1023</div>
+            <div class="sa-legend">
+                <span><i class="sa-dot" style="background:#f59e0b"></i>MQ-2</span>
+                <span><i class="sa-dot" style="background:#38bdf8"></i>Sound</span>
+            </div>
+            <canvas id="sa-raw-chart"></canvas>
+        </div>
+
+        <div class="sa-chart-card">
+            <h3 class="sa-chart-title">PIR Motion History</h3>
+            <div class="sa-chart-subtitle">0 = No motion | 1 = Motion detected</div>
+            <canvas id="sa-motion-chart"></canvas>
+        </div>
+    </div>
+
+    <div class="sa-incident-header">
+        <div>
+            <h3 class="sa-chart-title">Incident Analytics</h3>
+            <div class="sa-muted" id="sa-incident-summary">Loading incident history...</div>
+        </div>
+        <span class="sa-muted" id="sa-incident-count">? incidents</span>
+    </div>
+
+    <div class="sa-status" id="sa-link-health" style="margin: 0 0 16px;">
+        Checking sensor communication health...
+    </div>
+
+
+    
+    <div class="sa-chart-card" style="margin-bottom:16px;">
+        <h3 class="sa-chart-title">Environmental Incident Frequency</h3>
+        <div class="sa-chart-subtitle">
+            Sensor-generated incidents grouped by type
+        </div>
+        <canvas id="sa-incident-chart"></canvas>
+    </div>
+
+<div class="sa-incidents">
+        <div class="sa-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Incident Type</th>
+                        <th>Severity</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="sa-incident-rows">
+                    <tr><td colspan="5">Loading incident history...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sa-status" id="sa-status">
+        Loading historical analytics...
+    </div>
+
+</section>
+
+<main class="container">
+
+    <h2 class="section-title">System Overview</h2>
+
+    <section class="cards">
+        <div class="card">
+            <span>Stored Incident Records</span>
+            <strong id="total">0</strong>
+        </div>
+        <div class="card">
+            <span>Open Records</span>
+            <strong id="open">0</strong>
+        </div>
+        <div class="card">
+            <span>Critical Records</span>
+            <strong id="critical">0</strong>
+        </div>
+        <div class="card">
+            <span>Resolved Records</span>
+            <strong id="resolved">0</strong>
+        </div>
+    </section>
+
+    <h2 class="section-title">Live AI Surveillance</h2>
+
+    <section class="panel">
+        <div class="camera-controls">
+            <button id="startCamera">Start Camera</button>
+            <button id="stopCamera" class="stop">Stop Camera</button>
+            <button id="enableAlerts" class="secondary">Enable Browser Alerts</button>
+            <span id="cameraMessage">Camera status loading...</span>
+        </div>
+
+        <div id="cameraPlaceholder" class="camera-placeholder">
+            Live camera feed will appear here.
+            Start the laptop webcam to begin AI monitoring.
+        </div>
+
+        <img id="cameraView" alt="Live AI surveillance">
+    </section>
+
+    <h2 class="section-title">Live Crowd Analytics</h2>
+
+    <section class="cards">
+        <div class="card">
+            <span>People Detected</span>
+            <strong id="peopleCount">0</strong>
+        </div>
+        <div class="card">
+            <span>Vehicles Detected</span>
+            <strong id="vehicleCount">0</strong>
+        </div>
+        <div class="card">
+            <span>Fire Detections</span>
+            <strong id="fireCount">0</strong>
+        </div>
+        <div class="card">
+            <span>Smoke Detections</span>
+            <strong id="smokeCount">0</strong>
+        </div>
+    </section>
+
+    <div class="grid-two" style="margin-top:16px;">
+
+        <section class="panel">
+            <h3 class="section-title">People Count Trend</h3>
+            <p class="muted">Historical camera observations, collected approximately every five seconds.</p>
+            <canvas id="crowdChart"></canvas>
+            <span id="chartMessage" class="muted"></span>
+        </section>
+
+        <section class="panel">
+            <h3 class="section-title">Monitoring Configuration</h3>
+
+            <label for="crowdThreshold" class="muted">
+                People threshold for crowd alert
+            </label>
+
+            <p>
+                <input id="crowdThreshold" type="number" min="1" max="500" value="5">
+            </p>
+
+            <label for="zoneConfig" class="muted">
+                Restricted zones (JSON configuration)
+            </label>
+
+            <textarea id="zoneConfig" spellcheck="false">[]</textarea>
+
+            <p class="muted">
+                Coordinates are normalized from 0 to 1.
+                Each polygon requires at least three [x,y] points.
+                Zones start empty and must be mapped to your actual camera view.
+            </p>
+
+            <button id="saveZones">Save Monitoring Rules</button>
+            <span id="zoneMessage"></span>
+        </section>
+
+    </div>
+
+    <h2 class="section-title">Incident Management</h2>
+    <p class="muted" style="margin-top:-8px;">
+        Camera and MQ-2 detections from the same correlation window are shown as one grouped alert.
+        Fire is the primary alert; smoke is supporting evidence. Original source records remain stored
+        and can be reviewed from each grouped entry.
+    </p>
+
+    <button id="refresh">Refresh Dashboard</button>
+    <span id="message"></span>
+
+    <div class="table-wrap" style="margin-top:12px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Incident</th>
+                    <th>Severity</th>
+                    <th>Risk</th>
+                    <th>Camera</th>
+                    <th>Evidence</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="incidentRows">
+                <tr><td colspan="8">Loading incidents...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        Prototype monitoring system. Detection results are estimates, not confirmed emergencies.
+        Crowd counts are frame-based counts, not unique-person tracking.
+        No facial recognition is performed. This is not a certified alarm system.
+    </footer>
+
+</main>
+
+<script>
+const element = id => document.getElementById(id);
+
+let firstIncidentLoad = true;
+const seenIncidentIds = new Set();
+const seenCorrelationGroups = new Set();
+const notifiedIncidentIds = new Set();
+
+let notificationsEnabled = false;
+let soundEnabled = false;
+let audioContext = null;
+
+function addCell(row, value, className) {
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "";
+
+    if (className) cell.className = className;
+
+    row.appendChild(cell);
+    return cell;
+}
+
+function playAlert() {
+    if (!soundEnabled || !audioContext) return;
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 880;
+
+    gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.5
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.5);
+}
+
+function isCorrelatedIncident(incident) {
+    return ["correlated_fire_mq2", "correlated_smoke_mq2"].includes(
+        String(incident?.event_type || "")
+    );
+}
+
+function getCorrelationSensorId(incident) {
+    return incident?.details?.sensor_event?.event_id ||
+        incident?.details?.source_event_ids?.[1] || null;
+}
+
+function buildIncidentDisplayRows(incidents) {
+    const incidentById = new Map(
+        incidents.filter(item => item.event_id).map(item => [item.event_id, item])
+    );
+    const groups = new Map();
+
+    for (const incident of incidents) {
+        if (!isCorrelatedIncident(incident)) continue;
+
+        const sensorEventId = getCorrelationSensorId(incident);
+        const groupKey = `mq2:${sensorEventId || incident.event_id}`;
+
+        if (!groups.has(groupKey)) {
+            groups.set(groupKey, {
+                isCorrelationGroup: true,
+                groupKey,
+                sensorEventId,
+                correlationRecords: [],
+                sourceEventIds: new Set()
+            });
+        }
+
+        const group = groups.get(groupKey);
+        group.correlationRecords.push(incident);
+
+        for (const sourceId of incident.details?.source_event_ids || []) {
+            if (sourceId) group.sourceEventIds.add(sourceId);
+        }
+    }
+
+    const groupByCorrelationId = new Map();
+    const groupBySourceId = new Map();
+
+    for (const group of groups.values()) {
+        group.correlationRecords.forEach(record => {
+            groupByCorrelationId.set(record.event_id, group);
+        });
+
+        group.sourceRecords = [...group.sourceEventIds]
+            .map(id => incidentById.get(id))
+            .filter(Boolean);
+
+        group.memberRecords = [
+            ...new Map(
+                [...group.correlationRecords, ...group.sourceRecords]
+                    .filter(record => record.event_id)
+                    .map(record => [record.event_id, record])
+            ).values()
+        ];
+
+        group.memberEventIds = group.memberRecords.map(record => record.event_id);
+        group.hasFire = group.correlationRecords.some(
+            record => record.event_type === "correlated_fire_mq2"
+        );
+        group.hasSmoke = group.correlationRecords.some(
+            record => record.event_type === "correlated_smoke_mq2"
+        );
+
+        const fireRecords = group.correlationRecords.filter(
+            record => record.event_type === "correlated_fire_mq2"
+        );
+        const primaryCandidates = group.hasFire
+            ? fireRecords
+            : group.correlationRecords;
+
+        group.primaryRecord = [...primaryCandidates].sort(
+            (a, b) => Number(b.risk_score || 0) - Number(a.risk_score || 0)
+        )[0];
+        group.severity = group.hasFire
+            ? "CRITICAL"
+            : (group.primaryRecord?.severity || "HIGH");
+        group.risk_score = Math.max(
+            ...group.correlationRecords.map(record => Number(record.risk_score || 0))
+        );
+        group.timestamp = group.correlationRecords
+            .map(record => record.timestamp)
+            .filter(Boolean)
+            .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] || "";
+
+        const statuses = group.memberRecords.map(
+            record => String(record.status || "OPEN").toUpperCase()
+        );
+        group.status = statuses.length && statuses.every(status => status === "RESOLVED")
+            ? "RESOLVED"
+            : (statuses.some(status => status === "OPEN") ? "OPEN" : "ACKNOWLEDGED");
+
+        group.title = group.hasFire && group.hasSmoke
+            ? "Corroborated Fire + Smoke"
+            : (group.hasFire ? "Corroborated Fire" : "Corroborated Smoke");
+        group.subtitle = group.hasFire && group.hasSmoke
+            ? "Fire is primary · Smoke is supporting evidence · MQ-2 corroboration"
+            : (group.hasFire
+                ? "Visual fire detection · MQ-2 corroboration"
+                : "Visual smoke detection · MQ-2 corroboration");
+        group.message = group.hasFire && group.hasSmoke
+            ? "Fire is the primary alert. Smoke was also detected in the same MQ-2 correlation group. The MQ-2 reading is supporting evidence and does not independently confirm fire."
+            : (group.hasFire
+                ? "Visual fire detection coincided with an elevated MQ-2 reading. Verify the scene; the raw MQ-2 reading does not independently confirm fire."
+                : "Visual smoke detection coincided with an elevated MQ-2 reading. Verify the scene; the raw MQ-2 reading does not independently confirm fire.");
+
+        group.cameraSources = [...new Set(
+            group.sourceRecords
+                .filter(record => ["fire_detected", "smoke_detected"].includes(record.event_type))
+                .map(record => record.source_camera)
+                .filter(Boolean)
+        )];
+        group.sensorSources = [...new Set(
+            group.sourceRecords
+                .filter(record => record.event_type === "sensor_mq2_threshold")
+                .map(record => record.source_camera)
+                .filter(Boolean)
+        )];
+        group.source_camera = [...group.cameraSources, ...group.sensorSources].join(" + ") ||
+            group.primaryRecord?.source_camera || "Multiple sources";
+
+        let evidenceRecords = group.sourceRecords.filter(record =>
+            ["fire_detected", "smoke_detected"].includes(record.event_type) &&
+            record.details?.evidence_path
+        );
+        if (!evidenceRecords.length) {
+            evidenceRecords = group.correlationRecords.filter(
+                record => record.details?.evidence_path
+            );
+        }
+        group.evidenceRecords = [...new Map(
+            evidenceRecords.map(record => [record.event_id, record])
+        ).values()];
+
+        group.memberRecords.forEach(record => {
+            if (record.event_id && group.sourceEventIds.has(record.event_id)) {
+                if (!groupBySourceId.has(record.event_id)) {
+                    groupBySourceId.set(record.event_id, group);
+                }
+            }
+        });
+    }
+
+    const displayRows = [];
+    const emittedGroups = new Set();
+
+    for (const incident of incidents) {
+        const group = groupByCorrelationId.get(incident.event_id) ||
+            groupBySourceId.get(incident.event_id);
+
+        if (!group) {
+            displayRows.push(incident);
+            continue;
+        }
+
+        if (groupByCorrelationId.has(incident.event_id) &&
+            !emittedGroups.has(group.groupKey)) {
+            displayRows.push(group);
+            emittedGroups.add(group.groupKey);
+        }
+    }
+
+    return displayRows.sort((a, b) =>
+        new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime()
+    );
+}
+
+function checkNewIncidents(displayRows) {
+    if (firstIncidentLoad) {
+        for (const incident of displayRows) {
+            if (incident.isCorrelationGroup) {
+                seenCorrelationGroups.add(incident.groupKey);
+                incident.memberEventIds.forEach(id => seenIncidentIds.add(id));
+            } else if (incident.event_id) {
+                seenIncidentIds.add(incident.event_id);
+            }
+        }
+        firstIncidentLoad = false;
+        return;
+    }
+
+    for (const incident of displayRows) {
+        if (incident.isCorrelationGroup) {
+            if (seenCorrelationGroups.has(incident.groupKey)) continue;
+            seenCorrelationGroups.add(incident.groupKey);
+
+            const alreadyAlerted = incident.memberEventIds.some(
+                id => notifiedIncidentIds.has(id)
+            );
+            incident.memberEventIds.forEach(id => {
+                seenIncidentIds.add(id);
+                notifiedIncidentIds.add(id);
+            });
+
+            if (alreadyAlerted || !["CRITICAL", "HIGH"].includes(incident.severity)) {
+                continue;
+            }
+
+            const title = `${incident.severity}: ${incident.title}`;
+            const body = incident.subtitle + ". " + incident.message;
+
+            if (
+                notificationsEnabled &&
+                "Notification" in window &&
+                Notification.permission === "granted"
+            ) {
+                new Notification(title, {
+                    body,
+                    tag: incident.groupKey
+                });
+            }
+            playAlert();
+            continue;
+        }
+
+        if (!incident.event_id || seenIncidentIds.has(incident.event_id)) continue;
+        seenIncidentIds.add(incident.event_id);
+
+        if (!["CRITICAL", "HIGH"].includes(incident.severity)) continue;
+
+        notifiedIncidentIds.add(incident.event_id);
+        const title = `${incident.severity}: ${incident.event_type}`;
+        const body = incident.message || "New surveillance incident.";
+
+        if (
+            notificationsEnabled &&
+            "Notification" in window &&
+            Notification.permission === "granted"
+        ) {
+            new Notification(title, {
+                body,
+                tag: incident.event_id
+            });
+        }
+        playAlert();
+    }
+} 
+
+async function updateStatus(eventId, status) {
+    element("message").textContent = "Updating incident...";
+
+    try {
+        const response = await fetch(
+            `/api/incidents/${encodeURIComponent(eventId)}/status`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({status})
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error || "Update failed");
+
+        element("message").textContent = `Incident updated: ${status}`;
+
+        await loadDashboard();
+
+    } catch (error) {
+        element("message").textContent = error.message;
+    }
+}
+
+async function updateIncidentGroup(group, status) {
+    const targets = group.memberRecords.filter(record =>
+        status === "ACKNOWLEDGED"
+            ? String(record.status || "OPEN").toUpperCase() === "OPEN"
+            : String(record.status || "OPEN").toUpperCase() !== "RESOLVED"
+    );
+
+    if (!targets.length) return;
+
+    element("message").textContent = `Updating ${targets.length} linked records...`;
+
+    try {
+        const results = await Promise.all(targets.map(async record => {
+            const response = await fetch(
+                `/api/incidents/${encodeURIComponent(record.event_id)}/status`,
+                {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({status})
+                }
+            );
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || `Could not update ${record.event_id}`);
+            return result;
+        }));
+
+        element("message").textContent =
+            `${status}: updated ${results.length} linked incident records.`;
+        await loadDashboard();
+    } catch (error) {
+        element("message").textContent = error.message;
+    }
+}
+
+async function loadDashboard() {
+    try {
+        const responses = await Promise.all([
+            fetch("/api/health"),
+            fetch("/api/summary"),
+            fetch("/api/incidents?limit=500")
+        ]);
+
+        if (responses.some(response => !response.ok)) {
+            throw new Error("Dashboard API unavailable.");
+        }
+
+        const health = await responses[0].json();
+        const summary = await responses[1].json();
+        const data = await responses[2].json();
+
+        element("connection").textContent =
+            `● ${health.status.toUpperCase()} | DATABASE CONNECTED`;
+
+        element("total").textContent = summary.total ?? 0;
+
+        const statuses = summary.by_status || {};
+        const severities = summary.by_severity || {};
+
+        element("open").textContent = statuses.OPEN || 0;
+        element("resolved").textContent = statuses.RESOLVED || 0;
+        element("critical").textContent = severities.CRITICAL || 0;
+
+        const displayIncidents = buildIncidentDisplayRows(data.incidents);
+        checkNewIncidents(displayIncidents);
+
+        const table = element("incidentRows");
+        table.replaceChildren();
+
+        if (!displayIncidents.length) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 8;
+            cell.textContent = "No incidents recorded yet.";
+            row.appendChild(cell);
+            table.appendChild(row);
+        }
+
+        for (const incident of displayIncidents) {
+            const row = document.createElement("tr");
+            const isGroup = incident.isCorrelationGroup === true;
+
+            addCell(row, new Date(incident.timestamp).toLocaleString());
+
+            const incidentCell = addCell(
+                row,
+                isGroup ? incident.title : incident.message
+            );
+
+            if (isGroup) {
+                const subtitle = document.createElement("div");
+                subtitle.className = "muted";
+                subtitle.textContent = incident.subtitle;
+                incidentCell.appendChild(subtitle);
+
+                const details = document.createElement("details");
+                const summaryLine = document.createElement("summary");
+                summaryLine.textContent = `View ${incident.memberRecords.length} original source and correlation records`;
+                details.appendChild(summaryLine);
+
+                const list = document.createElement("ul");
+                for (const record of incident.memberRecords) {
+                    const item = document.createElement("li");
+                    item.textContent = `${record.event_type} · ${record.severity} · ${record.status} · ${record.event_id}`;
+                    list.appendChild(item);
+                }
+                details.appendChild(list);
+                incidentCell.appendChild(details);
+            }
+
+            addCell(row, incident.severity, "badge " + incident.severity);
+            addCell(row, incident.risk_score);
+            addCell(row, incident.source_camera);
+
+            const evidenceCell = document.createElement("td");
+            const evidenceRecords = isGroup
+                ? incident.evidenceRecords
+                : (incident.details?.evidence_path ? [incident] : []);
+
+            if (evidenceRecords.length) {
+                evidenceRecords.forEach((record, index) => {
+                    const link = document.createElement("a");
+                    link.href = `/api/incidents/${encodeURIComponent(record.event_id)}/evidence`;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    if (isGroup) {
+                        const eventType = record.event_type === "fire_detected"
+                            ? "Fire evidence"
+                            : (record.event_type === "smoke_detected" ? "Smoke evidence" : "View evidence");
+                        link.textContent = eventType;
+                    } else {
+                        link.textContent = "View Evidence";
+                    }
+                    evidenceCell.appendChild(link);
+                    if (index < evidenceRecords.length - 1) {
+                        evidenceCell.appendChild(document.createTextNode(" · "));
+                    }
+                });
+            } else {
+                evidenceCell.textContent = "Not available";
+            }
+            row.appendChild(evidenceCell);
+
+            addCell(row, incident.status, "status");
+
+            const actions = document.createElement("td");
+            if (isGroup) {
+                if (incident.status === "OPEN") {
+                    const acknowledge = document.createElement("button");
+                    acknowledge.textContent = "Acknowledge group";
+                    acknowledge.addEventListener("click", () => {
+                        updateIncidentGroup(incident, "ACKNOWLEDGED");
+                    });
+                    actions.appendChild(acknowledge);
+                }
+
+                if (incident.status !== "RESOLVED") {
+                    const resolve = document.createElement("button");
+                    resolve.className = "resolve";
+                    resolve.textContent = "Resolve group";
+                    resolve.addEventListener("click", () => {
+                        updateIncidentGroup(incident, "RESOLVED");
+                    });
+                    actions.appendChild(resolve);
+                }
+            } else {
+                if (incident.status === "OPEN") {
+                    const acknowledge = document.createElement("button");
+                    acknowledge.textContent = "Acknowledge";
+                    acknowledge.addEventListener("click", () => {
+                        updateStatus(incident.event_id, "ACKNOWLEDGED");
+                    });
+                    actions.appendChild(acknowledge);
+                }
+
+                if (incident.status !== "RESOLVED") {
+                    const resolve = document.createElement("button");
+                    resolve.className = "resolve";
+                    resolve.textContent = "Resolve";
+                    resolve.addEventListener("click", () => {
+                        updateStatus(incident.event_id, "RESOLVED");
+                    });
+                    actions.appendChild(resolve);
+                }
+            }
+
+            row.appendChild(actions);
+            table.appendChild(row);
+        }
+
+    } catch (error) {
+        element("connection").textContent = "● CONNECTION ERROR";
+        element("message").textContent = error.message;
+    }
+}
+
+async function loadLiveAnalytics() {
+    try {
+        const response = await fetch("/api/analytics/live");
+        const data = await response.json();
+
+        if (!response.ok || !data.metrics) return;
+
+        const metrics = data.metrics;
+
+        element("peopleCount").textContent = metrics.people_count ?? 0;
+        element("vehicleCount").textContent = metrics.vehicle_count ?? 0;
+        element("fireCount").textContent = metrics.fire_count ?? 0;
+        element("smokeCount").textContent = metrics.smoke_count ?? 0;
+
+    } catch (error) {
+        // The dashboard will retry during its next refresh.
+    }
+}
+
+async function loadCrowdHistory() {
+    try {
+        const response = await fetch("/api/analytics/crowd?hours=24");
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || "Analytics unavailable.");
+
+        drawCrowdChart(data.observations || []);
+
+        element("chartMessage").textContent =
+            `${data.count} observations in the selected period.`;
+
+    } catch (error) {
+        element("chartMessage").textContent = error.message;
+    }
+}
+
+function drawCrowdChart(points) {
+    const canvas = element("crowdChart");
+    const rect = canvas.getBoundingClientRect();
+
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = Math.max(300, rect.width * ratio);
+    canvas.height = 250 * ratio;
+
+    const context = canvas.getContext("2d");
+
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    const width = canvas.width / ratio;
+    const height = 250;
+
+    context.clearRect(0, 0, width, height);
+
+    const left = 42;
+    const right = 12;
+    const top = 15;
+    const bottom = 35;
+
+    const chartWidth = width - left - right;
+    const chartHeight = height - top - bottom;
+
+    context.strokeStyle = "#35465d";
+    context.fillStyle = "#9aacc5";
+    context.font = "11px Segoe UI";
+
+    if (!points.length) {
+        context.fillText(
+            "Waiting for live camera observations...",
+            left + 5,
+            height / 2
+        );
+        return;
+    }
+
+    const maxCount = Math.max(
+        5,
+        ...points.map(point => point.people_count)
+    );
+
+    for (let i = 0; i <= 4; i++) {
+        const y = top + chartHeight * i / 4;
+
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(width - right, y);
+        context.stroke();
+
+        const value = Math.round(maxCount * (4 - i) / 4);
+
+        context.fillText(String(value), 8, y + 4);
+    }
+
+    const step = points.length > 1
+        ? chartWidth / (points.length - 1)
+        : 0;
+
+    context.strokeStyle = "#56c6a8";
+    context.lineWidth = 2;
+    context.beginPath();
+
+    points.forEach((point, index) => {
+        const x = left + index * step;
+        const y = top + chartHeight -
+            (point.people_count / maxCount) * chartHeight;
+
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+    });
+
+    context.stroke();
+
+    const last = points[points.length - 1];
+
+    context.fillStyle = "#56c6a8";
+    context.fillText(
+        `Latest people count: ${last.people_count}`,
+        left,
+        height - 8
+    );
+}
+
+async function loadZones() {
+    try {
+        const response = await fetch("/api/zones");
+        const config = await response.json();
+
+        if (!response.ok) throw new Error(config.error);
+
+        element("crowdThreshold").value = config.crowd_threshold ?? 5;
+
+        element("zoneConfig").value = JSON.stringify(
+            config.restricted_zones || [],
+            null,
+            2
+        );
+
+    } catch (error) {
+        element("zoneMessage").textContent = error.message;
+    }
+}
+
+async function saveZones() {
+    element("zoneMessage").textContent = "Saving rules...";
+
+    try {
+        const zones = JSON.parse(element("zoneConfig").value);
+
+        const response = await fetch("/api/zones", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                crowd_threshold: Number(element("crowdThreshold").value),
+                restricted_zones: zones
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error || "Save failed.");
+
+        element("zoneMessage").textContent =
+            "Rules saved successfully.";
+
+        await loadZones();
+
+    } catch (error) {
+        element("zoneMessage").textContent = error.message;
+    }
+}
+
+async function startCamera() {
+    element("cameraMessage").textContent = "Starting camera...";
+
+    try {
+        const response = await fetch("/api/camera/start", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({camera_index: 0})
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error);
+
+        element("cameraPlaceholder").style.display = "none";
+
+        element("cameraView").style.display = "block";
+        element("cameraView").src = "/video_feed?time=" + Date.now();
+
+        element("cameraMessage").textContent =
+            "Camera running. AI monitoring active.";
+
+    } catch (error) {
+        element("cameraMessage").textContent = error.message;
+    }
+}
+
+async function stopCamera() {
+    try {
+        const response = await fetch("/api/camera/stop", {
+            method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error);
+
+        element("cameraView").src = "";
+        element("cameraView").style.display = "none";
+        element("cameraPlaceholder").style.display = "grid";
+
+        element("cameraMessage").textContent = "Camera stopped.";
+
+    } catch (error) {
+        element("cameraMessage").textContent = error.message;
+    }
+}
+
+async function enableAlerts() {
+    if (!("Notification" in window)) {
+        element("cameraMessage").textContent =
+            "Browser notifications are not supported.";
+        return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+        notificationsEnabled = true;
+        soundEnabled = true;
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (AudioContextClass) {
+            audioContext = new AudioContextClass();
+
+            if (audioContext.state === "suspended") {
+                await audioContext.resume();
+            }
+        }
+
+        element("cameraMessage").textContent =
+            "Browser alerts and sound enabled.";
+
+        playAlert();
+
+    } else {
+        element("cameraMessage").textContent =
+            "Notification permission was not granted.";
+    }
+}
+
+element("startCamera").addEventListener("click", startCamera);
+element("stopCamera").addEventListener("click", stopCamera);
+element("enableAlerts").addEventListener("click", enableAlerts);
+element("saveZones").addEventListener("click", saveZones);
+element("refresh").addEventListener("click", loadDashboard);
+
+loadDashboard();
+loadZones();
+loadLiveAnalytics();
+loadCrowdHistory();
+
+setInterval(loadDashboard, 5000);
+setInterval(loadLiveAnalytics, 2000);
+setInterval(loadCrowdHistory, 10000);
+
+window.addEventListener("resize", loadCrowdHistory);
+</script>
+
+
+
+
+
+<script id="sensor-analytics-script">
+(function () {
+    const element = id => document.getElementById(id);
+
+    let currentRows = [];
+    let totalSamples = 0;
+    let currentHours = 24;
+    let resizeTimer = null;
+
+    function setText(id, value) {
+        const el = element(id);
+        if (el) el.textContent = value;
+    }
+
+    function drawChart(canvasId, series, unit, fixedRange) {
+        const canvas = element(canvasId);
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(280, rect.width);
+        const height = 220;
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const pad = {left: 48, right: 15, top: 15, bottom: 32};
+        const plotWidth = width - pad.left - pad.right;
+        const plotHeight = height - pad.top - pad.bottom;
+
+        const all = [];
+
+        series.forEach(s => {
+            s.points = currentRows.map((row, index) => ({
+                index: index,
+                time: row.observed_at,
+                value: s.convert
+                    ? s.convert(row[s.key])
+                    : row[s.key]
+            })).filter(p =>
+                p.value !== null &&
+                p.value !== undefined &&
+                Number.isFinite(Number(p.value))
+            );
+
+            s.points.forEach(p => all.push(Number(p.value)));
+        });
+
+        if (!all.length) {
+            ctx.fillStyle = "#9aacc5";
+            ctx.font = "12px Segoe UI";
+            ctx.textAlign = "center";
+            ctx.fillText(
+                "No readings available for this period",
+                width / 2,
+                height / 2
+            );
+            return;
+        }
+
+        let min = fixedRange ? fixedRange[0] : Math.min(...all);
+        let max = fixedRange ? fixedRange[1] : Math.max(...all);
+
+        if (min === max) {
+            min -= 1;
+            max += 1;
+        }
+
+        if (!fixedRange) {
+            const padding = (max - min) * 0.12;
+            min -= padding;
+            max += padding;
+        }
+
+        const y = value =>
+            pad.top + plotHeight - ((value - min) / (max - min)) * plotHeight;
+
+        ctx.font = "10px Segoe UI";
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+            const value = min + (max - min) * i / 4;
+            const yy = pad.top + plotHeight - plotHeight * i / 4;
+
+            ctx.strokeStyle = "#354963";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, yy);
+            ctx.lineTo(width - pad.right, yy);
+            ctx.stroke();
+
+            ctx.fillStyle = "#9aacc5";
+            ctx.fillText(value.toFixed(1), pad.left - 7, yy + 3);
+        }
+
+        series.forEach(s => {
+            if (!s.points.length) return;
+
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 2;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            ctx.beginPath();
+
+            s.points.forEach((p, i) => {
+                const x = pad.left +
+                    (p.index / Math.max(1, currentRows.length - 1)) * plotWidth;
+
+                const yy = y(Number(p.value));
+
+                if (i === 0) ctx.moveTo(x, yy);
+                else ctx.lineTo(x, yy);
+            });
+
+            ctx.stroke();
+
+            s.points.forEach(p => {
+                const x = pad.left +
+                    (p.index / Math.max(1, currentRows.length - 1)) * plotWidth;
+
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(x, y(Number(p.value)), 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        });
+
+        ctx.fillStyle = "#9aacc5";
+        ctx.textAlign = "center";
+
+        for (let i = 0; i <= 4; i++) {
+            const index = Math.round(
+                (currentRows.length - 1) * i / 4
+            );
+
+            const row = currentRows[index];
+            if (!row) continue;
+
+            const x = pad.left + plotWidth * i / 4;
+            const date = new Date(row.observed_at);
+
+            if (Number.isNaN(date.getTime())) continue;
+
+            const label = currentHours <= 24
+                ? date.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})
+                : date.toLocaleDateString([], {day:"numeric", month:"short"});
+
+            ctx.fillText(label, x, height - 8);
+        }
+
+        ctx.save();
+        ctx.translate(13, height / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = "#9aacc5";
+        ctx.textAlign = "center";
+        ctx.fillText(unit, 0, 0);
+        ctx.restore();
+    }
+
+    function drawAllCharts() {
+        drawChart(
+            "sa-temperature-chart",
+            [{key:"temperature_c", color:"#34d399"}],
+            "?C"
+        );
+
+        drawChart(
+            "sa-humidity-chart",
+            [{key:"humidity_pct", color:"#38bdf8"}],
+            "%"
+        );
+
+        drawChart(
+            "sa-raw-chart",
+            [
+                {key:"mq2_raw", color:"#f59e0b"},
+                {key:"sound_raw", color:"#38bdf8"}
+            ],
+            "ADC",
+            [0, 1023]
+        );
+
+        drawChart(
+            "sa-motion-chart",
+            [{
+                key:"pir_motion",
+                color:"#c084fc",
+                convert: value => value === null || value === undefined
+                    ? null
+                    : (Number(value) === 1 ? 1 : 0)
+            }],
+            "Motion",
+            [0, 1]
+        );
+    }
+
+    function renderIncidents(items) {
+        const body = element("sa-incident-rows");
+        body.replaceChildren();
+
+        if (!items.length) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 5;
+            cell.textContent = "No incidents recorded in this period.";
+            row.appendChild(cell);
+            body.appendChild(row);
+            return;
+        }
+
+        items.slice(0, 15).forEach(item => {
+            const row = document.createElement("tr");
+
+            const values = [
+                item.timestamp
+                    ? new Date(item.timestamp).toLocaleString()
+                    : "Unavailable",
+                item.event_type || "Unknown",
+                item.severity || "Unknown",
+                item.source_camera || "Unknown",
+                item.status || "Unknown"
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = String(value);
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+    }
+
+
+    function drawIncidentFrequency(items) {
+        const canvas = element("sa-incident-chart");
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(280, rect.width);
+        const height = 220;
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const counts = {};
+
+        items.forEach(item => {
+            if (
+                item.details &&
+                item.details.detection_source === "environmental_sensor"
+            ) {
+                const type = item.event_type || "unknown";
+                counts[type] = (counts[type] || 0) + 1;
+            }
+        });
+
+        const entries = Object.entries(counts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 7);
+
+        if (!entries.length) {
+            ctx.fillStyle = "#9aacc5";
+            ctx.font = "12px Segoe UI";
+            ctx.textAlign = "center";
+            ctx.fillText(
+                "No environmental incidents in this period",
+                width / 2,
+                height / 2
+            );
+            return;
+        }
+
+        const labelWidth = Math.min(190, width * 0.40);
+        const barLeft = labelWidth + 12;
+        const barWidth = Math.max(30, width - barLeft - 55);
+        const rowHeight = 26;
+        const maxValue = Math.max(...entries.map(item => item[1]));
+
+        ctx.font = "10px Segoe UI";
+
+        entries.forEach(([name, count], index) => {
+            const y = 14 + index * rowHeight;
+            const label = name.length > 25
+                ? name.slice(0, 23) + "..."
+                : name;
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#bdcbe0";
+            ctx.fillText(label, labelWidth, y + 12);
+
+            ctx.fillStyle = "#354963";
+            ctx.fillRect(barLeft, y + 3, barWidth, 11);
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(
+                barLeft,
+                y + 3,
+                Math.max(3, count / maxValue * barWidth),
+                11
+            );
+
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#e5eaf2";
+            ctx.fillText(String(count), barLeft + barWidth + 7, y + 12);
+        });
+    }
+
+    async function refreshAnalytics() {
+        try {
+            const results = await Promise.all([
+                fetch("/api/sensors/analytics?hours=" + currentHours + "&buckets=300", {
+                    cache:"no-store"
+                }),
+                fetch("/api/incidents?limit=500", {
+                    cache:"no-store"
+                }),
+                fetch("/api/sensors/service/status", {
+                    cache:"no-store"
+                })
+            ]);
+
+            if (results.some(response => !response.ok)) {
+                throw new Error("One or more analytics APIs returned an error.");
+            }
+
+            const history = await results[0].json();
+            const incidentData = await results[1].json();
+            const serviceData = await results[2].json();
+
+            currentRows = history.readings || [];
+            totalSamples = Number(
+                history.total_samples ||
+                currentRows.reduce(
+                    (sum, row) => sum + Number(row.reading_count || 0), 0
+                )
+            );
+
+            const incidents = (incidentData.incidents || []).filter(item => {
+                const timestamp = new Date(item.timestamp).getTime();
+                return Number.isFinite(timestamp) &&
+                    timestamp >= Date.now() - currentHours * 3600000;
+            });
+
+            const environmental = incidents.filter(item =>
+                item.details &&
+                item.details.detection_source === "environmental_sensor"
+            );
+
+            const critical = incidents.filter(item =>
+                ["HIGH", "CRITICAL"].includes(
+                    String(item.severity).toUpperCase()
+                )
+            );
+
+            const mq2Values = currentRows
+                .map(row => row.mq2_max ?? row.mq2_raw)
+                .filter(value => value !== null && value !== undefined);
+
+            const soundPeaks = currentRows.reduce(
+                (sum, row) => sum + Number(row.sound_peak_count || 0), 0
+            );
+
+            const motionCount = currentRows.reduce(
+                (sum, row) => sum + Number(row.motion_samples_count || 0), 0
+            );
+
+            setText("sa-samples", totalSamples.toLocaleString());
+
+            setText(
+                "sa-mq2-max",
+                mq2Values.length
+                    ? Math.max(...mq2Values).toString()
+                    : "?"
+            );
+
+            setText("sa-sound-peaks", soundPeaks.toString());
+            setText("sa-motion-count", motionCount.toString());
+
+            setText(
+                "sa-incident-summary",
+                environmental.length + " environmental incidents ? " +
+                critical.length + " high/critical incidents"
+            );
+
+            setText(
+                "sa-incident-count",
+                incidents.length + " incidents"
+            );
+
+            renderIncidents(incidents);
+            drawIncidentFrequency(incidents);
+
+            const service = serviceData.service || {};
+
+            const lastReadingTime = service.last_reading_at
+                ? Date.parse(service.last_reading_at)
+                : NaN;
+
+            const ageSeconds = Number.isFinite(lastReadingTime)
+                ? Math.max(0, (Date.now() - lastReadingTime) / 1000)
+                : null;
+
+            let healthLabel;
+
+            if (!service.running) {
+                healthLabel = "ACQUISITION STOPPED";
+            } else if (service.last_error) {
+                healthLabel = "ACQUISITION ERROR";
+            } else if (ageSeconds === null) {
+                healthLabel = "WAITING FOR READING";
+            } else if (ageSeconds > 20) {
+                healthLabel = "STALE DATA";
+            } else if (ageSeconds > 10) {
+                healthLabel = "DELAYED DATA";
+            } else {
+                healthLabel = "HEALTHY";
+            }
+
+            const ageLabel = ageSeconds === null
+                ? "No successful reading yet"
+                : Math.round(ageSeconds) + " seconds since last reading";
+
+            setText(
+                "sa-link-health",
+                "Sensor Link Health: " + healthLabel +
+                " | " + ageLabel +
+                " | Backend: " + (service.backend || "Unknown") +
+                (service.last_error ? " | " + service.last_error : "")
+            );
+
+
+            setText(
+                "sa-status",
+                "Sensor service: " +
+                (service.running ? "RUNNING" : "STOPPED") +
+                " ? Backend: " + (service.backend || "Unknown") +
+                " ? Latest reading: " +
+                (service.last_reading_at
+                    ? new Date(service.last_reading_at).toLocaleString()
+                    : "Unavailable") +
+                (service.last_error
+                    ? " ? Error: " + service.last_error
+                    : "") +
+                " ? Showing " + currentRows.length + " time buckets, covering " + totalSamples.toLocaleString() + " stored readings (" + history.bucket_seconds + " seconds per bucket)."
+            );
+
+            drawAllCharts();
+
+        } catch (error) {
+            setText(
+                "sa-status",
+                "Analytics update failed: " + error.message
+            );
+        }
+    }
+
+    const range = element("sa-time-range");
+
+    if (range) {
+        range.addEventListener("change", function () {
+            currentHours = Number(range.value);
+            refreshAnalytics();
+        });
+    }
+
+    window.addEventListener("resize", function () {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(drawAllCharts, 200);
+    });
+
+    refreshAnalytics();
+    window.setInterval(refreshAnalytics, 15000);
+})();
+</script>
+
+</body>
+</html>
